@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search Posts</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 {
+      text-align: center;
+    }
+    #searchContainer {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      width: 300px;
+      padding: 8px;
+      font-size: 16px;
+    }
+    button {
+      padding: 8px 12px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li.post {
+      background: #fff;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    li.post img {
+      max-width: 100%;
+      height: auto;
+      margin-top: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Search Posts</h1>
+  <div id="searchContainer">
+    <input type="text" id="searchInput" placeholder="Search..." />
+    <button id="searchBtn">Search</button>
+  </div>
+  <ul id="results"></ul>
+
+  <script>
+    const input = document.getElementById("searchInput");
+    const button = document.getElementById("searchBtn");
+    const resultsList = document.getElementById("results");
+
+    button.addEventListener("click", async () => {
+      const query = input.value.trim().toLowerCase();
+      if (!query) return alert("Enter a search term");
+
+      try {
+        const res = await fetch(https://mame-journey.vercel.app/api/search-posts?query=${encodeURIComponent(query)});
+        const data = await res.json();
+
+        resultsList.innerHTML = "";
+        if (data.error) {
+          resultsList.innerHTML = <li>Error: ${data.error}</li>;
+        } else if (data.data.length === 0) {
+          resultsList.innerHTML = "<li>No results found</li>";
+        } else {
+          // Filter posts that match query in title, description, or category
+          const filtered = data.data.filter(post => 
+            (post.title && post.title.toLowerCase().includes(query)) ||
+            (post.description && post.description.toLowerCase().includes(query)) ||
+            (post.Catagory && post.Catagory.toLowerCase().includes(query))
+          );
+
+          if (filtered.length === 0) {
+            resultsList.innerHTML = "<li>No results found</li>";
+          } else {
+            filtered.forEach(post => {
+              const li = document.createElement("li");
+              li.className = "post";
+              li.innerHTML = 
+                <h3>${post.title}</h3>
+                <p><strong>Description:</strong> ${post.description}</p>
+                <p><strong>Category:</strong> ${post.Catagory}</p>
+                ${post.image ? <img src="${post.image}" alt="${post.title}"/> : ''}
+              ;
+              resultsList.appendChild(li);
+            });
+          }
+        }
+      } catch (err) {
+        resultsList.innerHTML = <li>Fetch error: ${err}</li>;
+      }
+    });
+  </script>
+</body>
+</html>
